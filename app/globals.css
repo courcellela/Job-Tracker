@@ -1,0 +1,248 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        /* Default (Night) Theme */
+        --bg-primary: #0a0a0a;
+        --bg-secondary: #050505;
+        --bg-card: rgba(255, 255, 255, 0.05);
+        --text-primary: #ffffff;
+        --text-secondary: #9ca3af;
+        --glow-blue: #00d4ff;
+        --glow-amber: #FFBF00;
+        --glow-cyan: #06b6d4;
+        --accent-gold: #fbbf24;
+        --grain-opacity: 0.03;
+        --card-border: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Use :root for higher specificity with attribute selector */
+    :root[data-theme='day'] {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f8fafc;
+        --bg-card: rgba(255, 255, 255, 0.9);
+        --text-primary: #0f172a;
+        /* Slate-900 */
+        --text-secondary: #334155;
+        /* Slate-700 */
+        --glow-blue: #0369a1;
+        /* Sky-700 */
+        --glow-amber: #b45309;
+        /* Amber-700 */
+        --glow-cyan: #0e7490;
+        /* Cyan-700 */
+        --accent-gold: #a16207;
+        /* Yellow-700 */
+        --grain-opacity: 0.03;
+        --card-border: rgba(0, 0, 0, 0.15);
+        /* Ensure markdown content in day mode is dark */
+        --tw-prose-body: #334155;
+        --tw-prose-headings: #0f172a;
+        --tw-prose-bold: #0f172a;
+        --tw-prose-links: #0284c7;
+    }
+
+    [data-theme='day'] .prose-invert {
+        --tw-prose-body: #334155;
+        --tw-prose-headings: #0f172a;
+        --tw-prose-bold: #0f172a;
+    }
+
+
+    body {
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        @apply antialiased transition-colors duration-500;
+        position: relative;
+    }
+
+    /* Grain texture overlay - adjust per theme */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: var(--grain-opacity);
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Grid background pattern - dynamic colors */
+    .grid-background {
+        background-image:
+            linear-gradient(var(--card-border) 1px, transparent 1px),
+            linear-gradient(90deg, var(--card-border) 1px, transparent 1px);
+        background-size: 50px 50px;
+        background-position: 0 0, 0 0;
+        opacity: 0;
+        /* Hiding grid lines as requested */
+    }
+}
+
+@layer components {
+
+    /* Glassmorphism card effect */
+    .glass-card {
+        background-color: var(--bg-card);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--card-border);
+        @apply rounded-2xl transition-colors duration-500;
+        box-shadow:
+            0 8px 32px 0 rgba(0, 0, 0, 0.1),
+            inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+        /* Keep generic light highlight */
+    }
+
+    /* Glow effect for interactive elements */
+    .glow-effect {
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .glow-effect::before {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        border-radius: inherit;
+        padding: 2px;
+        background: linear-gradient(135deg, var(--glow-blue), var(--glow-amber));
+        -webkit-mask:
+            linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .glow-effect:hover::before {
+        opacity: 1;
+    }
+
+    .glow-effect:focus-within::before {
+        opacity: 1;
+        animation: glow-pulse 2s ease-in-out infinite;
+    }
+
+    /* Status badges */
+    .status-badge {
+        @apply px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider;
+    }
+
+    .status-applied {
+        background-color: color-mix(in srgb, var(--glow-blue), transparent 80%);
+        color: var(--glow-blue);
+        border: 1px solid color-mix(in srgb, var(--glow-blue), transparent 70%);
+        @apply px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider;
+    }
+
+    .status-interview {
+        background-color: color-mix(in srgb, var(--accent-gold), transparent 80%);
+        color: var(--accent-gold);
+        border: 1px solid color-mix(in srgb, var(--accent-gold), transparent 70%);
+        @apply px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider;
+    }
+
+    .status-offer {
+        @apply bg-green-500/20 text-green-400 border border-green-500/30;
+    }
+
+    .status-rejected {
+        @apply bg-red-500/20 text-red-400 border border-red-500/30;
+    }
+}
+
+@layer utilities {
+
+    /* Text gradient effect */
+    .text-gradient {
+        @apply bg-clip-text text-transparent;
+        background-image: linear-gradient(to right, var(--glow-blue), var(--glow-amber), var(--glow-cyan));
+    }
+
+    /* Animated gradient border */
+    .gradient-border {
+        position: relative;
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 191, 0, 0.1));
+        border: 1px solid transparent;
+    }
+
+    .gradient-border::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(135deg, #00d4ff, #FFBF00);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .print-content,
+        .print-content * {
+            visibility: visible;
+        }
+
+        .print-content {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            background: white !important;
+            color: black !important;
+            padding: 2cm;
+            font-size: 12pt;
+        }
+
+        /* Force Save Button Styles based on Theme */
+        .btn-save-profile {
+            /* Default (Night/Dark) - Gradient Orange */
+            background: linear-gradient(to right, var(--glow-amber), #ea580c);
+            color: white;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            border: 1px solid transparent;
+        }
+
+        .btn-save-profile:hover {
+            box-shadow: 0 0 15px var(--glow-amber);
+        }
+
+        /* Day Mode - White Background, Black Text */
+        :root[data-theme='day'] .btn-save-profile {
+            background: white !important;
+            color: #000000 !important;
+            border: 1px solid #e2e8f0 !important;
+            text-shadow: none !important;
+            background-image: none !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        :root[data-theme='day'] .btn-save-profile:hover {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        /* Ensure specific elements are hidden */
+        .no-print {
+            display: none !important;
+        }
+
+        /* Reset some styles for print */
+        .print-content h1,
+        .print-content h2,
+        .print-content h3 {
+            color: black !important;
+        }
+    }
+}
